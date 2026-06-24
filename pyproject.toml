@@ -1,0 +1,132 @@
+[project]
+name = "dataops-sentinel"
+version = "0.1.0"
+description = "Agentic data-quality monitoring and incident-response platform"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    # API and configuration
+    "fastapi",
+    "uvicorn[standard]",
+    "pydantic",
+    "pydantic-settings",
+    "httpx",
+    "tenacity",
+    "orjson",
+
+    # Data processing and analytics
+    "pandas",
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "pyarrow",
+    "duckdb",
+
+    # Database and migrations
+    "sqlalchemy",
+    "psycopg[binary,pool]",
+    "alembic",
+    "pgvector",
+
+    # LLM and agent orchestration
+    "langchain",
+    "langchain-community",
+    "langchain-openai",
+    "langgraph",
+    "openai",
+    "tiktoken",
+    "sentence-transformers",
+
+    # Pipelines and data quality
+    "prefect",
+    "great-expectations",
+
+    # Queue, caching, and logging
+    "redis",
+    "celery",
+    "structlog",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-asyncio",
+    "pytest-cov",
+    "pytest-mock",
+    "ruff",
+    "mypy",
+    "pre-commit",
+    "pandas-stubs",
+    "types-redis",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = [
+    "-ra",
+    "--strict-config",
+    "--strict-markers",
+    "--cov=apps",
+    "--cov=packages",
+    "--cov-report=term-missing",
+]
+asyncio_mode = "auto"
+
+[tool.coverage.run]
+branch = true
+source = ["apps", "packages"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 70
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["apps", "packages", "pipelines", "tests"]
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "B",
+    "UP",
+    "SIM",
+    "ASYNC",
+]
+ignore = []
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "packages", "pipelines"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "auto"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_configs = true
+plugins = ["pydantic.mypy"]
+exclude = ["^migrations/"]
+
+[[tool.mypy.overrides]]
+module = [
+    "celery.*",
+    "duckdb.*",
+    "great_expectations.*",
+    "langchain.*",
+    "langchain_community.*",
+    "langchain_openai.*",
+    "langgraph.*",
+    "prefect.*",
+    "sentence_transformers.*",
+]
+ignore_missing_imports = true
